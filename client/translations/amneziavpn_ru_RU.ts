@@ -876,6 +876,11 @@ Already installed containers were found on the server. All installed containers 
 <context>
     <name>PageHome</name>
     <message>
+        <location filename="../ui/qml/Pages2/PageHome.qml" line="1"/>
+        <source>KillSwitch (internet only through VPN)</source>
+        <translation>KillSwitch (интернет только через VPN)</translation>
+    </message>
+    <message>
         <location filename="../ui/qml/Pages2/PageHome.qml" line="121"/>
         <source>Logging enabled</source>
         <translation>Логирование включено</translation>

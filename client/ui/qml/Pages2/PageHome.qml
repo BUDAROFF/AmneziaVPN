@@ -70,7 +70,7 @@ PageType {
 
             visible: GC.isDesktop()
 
-            text: qsTr("KillSwitch")
+            text: qsTr("KillSwitch (internet only through VPN)")
             checked: SettingsController.isKillSwitchEnabled
 
             onToggled: {

@@ -1,7 +1,7 @@
 > [!IMPORTANT]
-> **Это форк BUDAROFF.** Ползунок у каждого сервера, переключение серверов в один клик, раздельное туннелирование без отключения VPN, настоящий строгий Kill Switch и строка состояния со скоростью. Подробности и сборка на macOS — в **[FORK.md](FORK.md)**.
+> **Это форк BUDAROFF.** Страницы грузятся с первого раза (исправлен Kill Switch, ломавший IPv6 в туннеле), ползунок у каждого сервера, переключение серверов в один клик, раздельное туннелирование без отключения VPN, настоящий строгий Kill Switch и строка состояния со скоростью. Подробности и сборка на macOS — в **[FORK.md](FORK.md)**.
 >
-> **This is the BUDAROFF fork** with per-server toggles, one-click switching, live split tunneling, a real strict kill switch and a speed status bar. See **[FORK.md](FORK.md)**.
+> **This is the BUDAROFF fork**: fixes pages loading only after a refresh, plus per-server toggles, one-click switching, live split tunneling, a real strict kill switch and a speed status bar. See **[FORK.md](FORK.md)**.
 
 # Amnezia VPN
 

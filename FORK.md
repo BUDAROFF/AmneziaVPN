@@ -1,10 +1,10 @@
 # AmneziaVPN — сборка BUDAROFF
 
-Форк официального клиента [AmneziaVPN](https://github.com/amnezia-vpn/amnezia-client) для тех, кто держит **собственные серверы** и работает по протоколу **AmneziaWG 3.1**. Здесь сделано то, о чём пользователи давно просят в issues и чатах: подключаться и переключаться в один клик, править раздельное туннелирование без отключения VPN, по-настоящему блокировать интернет без VPN и видеть состояние соединения и скорость прямо в окне.
+Форк официального клиента [AmneziaVPN](https://github.com/amnezia-vpn/amnezia-client) для тех, кто держит **собственные серверы** и работает по протоколу **AmneziaWG 3.1**. Здесь сделано то, о чём пользователи давно просят в issues и чатах: подключаться и переключаться в один клик, править раздельное туннелирование без отключения VPN, по-настоящему блокировать интернет без VPN, видеть состояние соединения и скорость прямо в окне — и наконец открывать страницы с первого раза, а не после обновления.
 
 Основа — официальный код `dev` на коммите `4f0fa34` (версия 5.1.1.11). Протокол, установка серверов по SSH, шифрование и хранение ключей не тронуты: изменён только интерфейс клиента, логика подключения и сборка. Проверено на macOS (Apple Silicon).
 
-*English summary: a fork of the official AmneziaVPN client for self-hosted AmneziaWG servers. It adds a toggle-per-server home screen, one-click server switching, live split-tunneling updates without disconnecting, a real strict kill switch that blocks traffic when the VPN is turned off manually, a kill switch toggle on the home screen, and a status bar with a connection "traffic light" and live up/down speed. Build fixes allow an unsigned local macOS build.*
+*English summary: a fork of the official AmneziaVPN client for self-hosted AmneziaWG servers. It fixes pages that only load after a refresh (the kill switch firewall was blocking IPv6 inside the tunnel) and adds a toggle-per-server home screen, one-click server switching, live split-tunneling updates without disconnecting, a real strict kill switch that blocks traffic when the VPN is turned off manually, a kill switch toggle on the home screen, and a status bar with a connection "traffic light" and live up/down speed. Build fixes allow an unsigned local macOS build.*
 
 ---
 
@@ -46,16 +46,24 @@
 
 ### 5. Kill Switch на главном экране
 
-Переключатель Kill Switch вынесен на главный экран. Его можно менять и при активном VPN — настройка применится, соединение переподключится само.
+Переключатель «KillSwitch (интернет только через VPN)» вынесен на главный экран. Его можно менять и при активном VPN — настройка применится, соединение переподключится само.
 
-### 6. Строка состояния внизу всех экранов
+### 6. Страницы больше не грузятся «со второго раза»
+
+Самая раздражающая проблема официального клиента на macOS: страница или её часть (картинки, ленты, запросы к API) не загружается, а после обновления всё появляется.
+
+Причина нашлась в правилах файрвола Kill Switch. Правило «блокировать весь IPv6» перекрывало правило «пропускать всё, что идёт в туннель». Сайты отдают IPv6-адреса, маршрут IPv6 ведёт в VPN, Chrome выбирает IPv6 — и файрвол мгновенно рвёт соединение (`net::ERR_SOCKET_NOT_CONNECTED`). При обновлении Chrome переходит на IPv4, и всё грузится.
+
+Теперь трафик туннеля пропускается в первую очередь (`pass out quick` в правиле `200.allowVPN`), а блокировка IPv6 действует только на трафик мимо VPN. Защита от утечек не ослаблена.
+
+### 7. Строка состояния внизу всех экранов
 
 - **Светофор:** 🔴 нет соединения, 🟡 подключение или отключение, 🔵 подключено.
 - **Скорость в реальном времени:** `↓ 12.4 Мбит/с  ↑ 850 Кбит/с`. Единицы подбираются сами — бит/с, Кбит/с, Мбит/с, Гбит/с.
 
 Для этого клиент теперь раз в секунду запрашивает у службы счётчики трафика AmneziaWG — официальный клиент для этого протокола их вообще не опрашивал.
 
-### 7. Сборка на macOS без сертификата Apple
+### 8. Сборка на macOS без сертификата Apple
 
 Официальные скрипты рассчитаны на подпись сертификатом разработчика. Без него упаковка падала, а собранное приложение macOS убивала при запуске (`Code Signature Invalid`). Теперь:
 

@@ -116,15 +116,23 @@ Window  {
     PageStart {
         id: pageStart
         width: root.width
-        height: root.height
+        height: root.height - connectionStatusBar.height
 
         focus: true
+    }
+
+    ConnectionStatusBar {
+        id: connectionStatusBar
+
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
     }
 
     SnackbarType {
         id: popupNotificationMessage
 
-        bottomOffset: Math.max(PageController.safeAreaBottomMargin, pageStart.tabBarHeight - 4)
+        bottomOffset: Math.max(PageController.safeAreaBottomMargin, pageStart.tabBarHeight - 4) + connectionStatusBar.height
 
         duration: 3000
     }
@@ -132,7 +140,7 @@ Window  {
     SnackbarType {
         id: popupErrorMessage
 
-        bottomOffset: Math.max(PageController.safeAreaBottomMargin, pageStart.tabBarHeight - 4)
+        bottomOffset: Math.max(PageController.safeAreaBottomMargin, pageStart.tabBarHeight - 4) + connectionStatusBar.height
 
         closable: true
         duration: 0

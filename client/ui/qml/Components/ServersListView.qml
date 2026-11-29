@@ -41,32 +41,32 @@ ListViewType {
         }
     }
 
-    delegate: ServerListItem {
+    delegate: ServerSwitchListItem {
         readonly property bool subscriptionAlert: isServerFromGatewayApi && (isSubscriptionExpired || isSubscriptionExpiringSoon)
+        readonly property bool isSelected: serverId === ServersUiController.defaultServerId
 
         width: root.width - root.leftMargin - root.rightMargin
 
         text: name
-        subtitle: subscriptionAlert
-                  ? (isSubscriptionExpired ? qsTr("Subscription expired. Please renew") : qsTr("Subscription expiring soon"))
-                  : serverDescription
+        subtitle: {
+            if (subscriptionAlert) {
+                return isSubscriptionExpired ? qsTr("Subscription expired. Please renew") : qsTr("Subscription expiring soon")
+            }
+            if (isSelected && (ConnectionController.isConnected || ConnectionController.isConnectionInProgress)) {
+                return ConnectionController.connectionStateText + " · " + serverDescription
+            }
+            return serverDescription
+        }
         subtitleColor: subscriptionAlert
                        ? (isSubscriptionExpired ? AmneziaStyle.color.statusDestructive : AmneziaStyle.color.statusWarning)
                        : AmneziaStyle.color.textTertiary
         showWarning: ServersUiController.serverHasOutdatedAwgContainer(serverId)
         showSeparator: index < root.count - 1
 
-        checked: serverId === ServersUiController.defaultServerId
+        active: isSelected && (ConnectionController.isConnected || ConnectionController.isConnectionInProgress)
 
-        onClicked: {
-            if (ConnectionController.isConnected) {
-                PageController.showNotificationMessage(qsTr("Unable change server while there is an active connection"))
-                return
-            }
-
-            ServersUiController.setDefaultServerAtIndex(index)
-        }
-
+        onActivationRequested: ConnectionController.connectToServer(serverId)
+        onDeactivationRequested: ConnectionController.toggleConnection()
         onSettingsRequested: root.openServerSettings(serverId)
     }
 }

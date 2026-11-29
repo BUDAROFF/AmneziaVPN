@@ -22,6 +22,10 @@ ConnectionUiController::ConnectionUiController(ConnectionController* connectionC
 
     connect(this, &ConnectionUiController::connectButtonClicked, this, &ConnectionUiController::toggleConnection, Qt::QueuedConnection);
 
+    m_reconnectTimer.setSingleShot(true);
+    m_reconnectTimer.setInterval(700);
+    connect(&m_reconnectTimer, &QTimer::timeout, this, &ConnectionUiController::reconnect);
+
     m_state = Vpn::ConnectionState::Disconnected;
 }
 
@@ -46,6 +50,48 @@ void ConnectionUiController::closeConnection()
     m_connectionController->closeConnection();
 }
 
+void ConnectionUiController::connectToServer(const QString &serverId)
+{
+    if (serverId.isEmpty()) {
+        return;
+    }
+
+    const bool isActive = isConnected() || isConnectionInProgress();
+    if (isActive && m_serversController->getDefaultServerId() == serverId) {
+        return;
+    }
+
+    m_serversController->setDefaultServer(serverId);
+
+    if (isActive) {
+        reconnect();
+    } else {
+        toggleConnection();
+    }
+}
+
+void ConnectionUiController::reconnect()
+{
+    if (m_state == Vpn::ConnectionState::Preparing) {
+        m_isReconnectPending = true;
+        return;
+    }
+
+    if (!isConnected() && !isConnectionInProgress()) {
+        return;
+    }
+
+    m_isReconnectPending = true;
+    closeConnection();
+}
+
+void ConnectionUiController::scheduleReconnect()
+{
+    if (isConnected() || isConnectionInProgress()) {
+        m_reconnectTimer.start();
+    }
+}
+
 ErrorCode ConnectionUiController::getLastConnectionError()
 {
     return m_connectionController->lastConnectionError();
@@ -54,6 +100,10 @@ ErrorCode ConnectionUiController::getLastConnectionError()
 void ConnectionUiController::onConnectionStateChanged(Vpn::ConnectionState state)
 {
     m_state = state;
+
+    if (state != Vpn::ConnectionState::Connected) {
+        resetTrafficSpeed();
+    }
 
     m_isConnected = false;
     m_connectionStateText = tr("Connecting...");
@@ -64,6 +114,9 @@ void ConnectionUiController::onConnectionStateChanged(Vpn::ConnectionState state
         m_isConnectionInProgress = false;
         m_isConnected = true;
         m_connectionStateText = tr("Connected");
+        if (m_isReconnectPending) {
+            QMetaObject::invokeMethod(this, &ConnectionUiController::reconnect, Qt::QueuedConnection);
+        }
         break;
     }
     case Vpn::ConnectionState::Connecting: {
@@ -78,6 +131,10 @@ void ConnectionUiController::onConnectionStateChanged(Vpn::ConnectionState state
     case Vpn::ConnectionState::Disconnected: {
         m_isConnectionInProgress = false;
         m_connectionStateText = tr("Connect");
+        if (m_isReconnectPending) {
+            m_isReconnectPending = false;
+            QMetaObject::invokeMethod(this, &ConnectionUiController::toggleConnection, Qt::QueuedConnection);
+        }
         break;
     }
     case Vpn::ConnectionState::Disconnecting: {
@@ -91,6 +148,7 @@ void ConnectionUiController::onConnectionStateChanged(Vpn::ConnectionState state
         break;
     }
     case Vpn::ConnectionState::Error: {
+        m_isReconnectPending = false;
         m_isConnectionInProgress = false;
         m_connectionStateText = tr("Connect");
         emit connectionErrorOccurred(getLastConnectionError());
@@ -109,6 +167,61 @@ void ConnectionUiController::onConnectionStateChanged(Vpn::ConnectionState state
 void ConnectionUiController::onTranslationsUpdated()
 {
     onConnectionStateChanged(getCurrentConnectionState());
+}
+
+void ConnectionUiController::onBytesChanged(quint64 receivedBytes, quint64 sentBytes)
+{
+    if (!m_isConnected) {
+        return;
+    }
+
+    const qint64 elapsedMs = m_trafficTimer.isValid() ? m_trafficTimer.restart() : 1000;
+    if (!m_trafficTimer.isValid()) {
+        m_trafficTimer.start();
+    }
+    if (elapsedMs <= 0) {
+        return;
+    }
+
+    m_downloadBitsPerSecond = receivedBytes * 8.0 * 1000.0 / elapsedMs;
+    m_uploadBitsPerSecond = sentBytes * 8.0 * 1000.0 / elapsedMs;
+    emit trafficSpeedChanged();
+}
+
+void ConnectionUiController::resetTrafficSpeed()
+{
+    m_trafficTimer.invalidate();
+    if (m_downloadBitsPerSecond == 0 && m_uploadBitsPerSecond == 0) {
+        return;
+    }
+    m_downloadBitsPerSecond = 0;
+    m_uploadBitsPerSecond = 0;
+    emit trafficSpeedChanged();
+}
+
+QString ConnectionUiController::downloadSpeedText() const
+{
+    return formatSpeed(m_downloadBitsPerSecond);
+}
+
+QString ConnectionUiController::uploadSpeedText() const
+{
+    return formatSpeed(m_uploadBitsPerSecond);
+}
+
+QString ConnectionUiController::formatSpeed(double bitsPerSecond) const
+{
+    const QStringList units = { tr("bit/s"), tr("Kbit/s"), tr("Mbit/s"), tr("Gbit/s"), tr("Tbit/s") };
+
+    int unitIndex = 0;
+    double value = bitsPerSecond;
+    while (value >= 1000.0 && unitIndex < units.size() - 1) {
+        value /= 1000.0;
+        ++unitIndex;
+    }
+
+    const int decimals = (unitIndex > 0 && value < 10.0) ? 1 : 0;
+    return QString::number(value, 'f', decimals) + " " + units.at(unitIndex);
 }
 
 Vpn::ConnectionState ConnectionUiController::getCurrentConnectionState()

@@ -122,31 +122,6 @@ PageType {
                 Layout.rightMargin: 16
                 Layout.leftMargin: 16
 
-                text: qsTr("VPN by Amnezia")
-                subtitle: qsTr("The easiest way to connect to the VPN")
-
-                badgeText: qsTr("Recommended")
-
-                icon.source: "qrc:/images/controls/amnezia.svg"
-
-                enabled: !root.isRestoringBackup
-
-                onClicked: {
-                    PageController.showBusyIndicator(true)
-                    var result = SubscriptionUiController.fillAvailableServices()
-                    PageController.showBusyIndicator(false)
-                    if (result) {
-                        PageController.goToPage(PageEnum.PageSetupWizardApiServicesList)
-                    }
-                }
-            }
-
-            BasicCardType {
-                Layout.fillWidth: true
-                Layout.topMargin: 12
-                Layout.rightMargin: 16
-                Layout.leftMargin: 16
-
                 text: qsTr("Self-hosted VPN")
                 subtitle: qsTr("Configure Amnezia VPN on your own server")
 
@@ -234,66 +209,8 @@ PageType {
                 }
             }
 
-            BasicCardType {
-                Layout.fillWidth: true
-                Layout.topMargin: 12
-                Layout.rightMargin: 16
-                Layout.leftMargin: 16
-
-                visible: Qt.platform.os === "ios" || IsMacOsNeBuild || IsPlayBuild
-
-                text: qsTr("Restore purchases")
-
-                icon.source: "qrc:/images/controls/refresh-cw.svg"
-
-                enabled: !root.isRestoringBackup
-
-                onClicked: {
-                    PageController.showBusyIndicator(true)
-                    SubscriptionUiController.restoreServiceFromStore()
-                    PageController.showBusyIndicator(false)
-                }
-            }
-
-            BasicCardType {
-                Layout.fillWidth: true
-                Layout.topMargin: 12
-                Layout.rightMargin: 16
-                Layout.leftMargin: 16
-
-                visible: PageController.isStartPageVisible() && Qt.platform.os !== "ios" && !IsMacOsNeBuild
-
-                text: qsTr("I have nothing")
-
-                icon.source: "qrc:/images/controls/help-circle.svg"
-
-                enabled: !root.isRestoringBackup
-
-                onClicked: Qt.openUrlExternally(LanguageUiController.getCurrentSiteUrl())
-            }
-
             Item {
                 Layout.fillHeight: true
-            }
-
-            LinkButtonType {
-                id: siteLink2
-
-                Layout.topMargin: 24
-                Layout.bottomMargin: 24 + PageController.safeAreaBottomMargin
-                Layout.alignment: Qt.AlignHCenter
-
-                size: LinkButtonType.Medium
-
-                visible: Qt.platform.os !== "ios" && !IsMacOsNeBuild
-
-                text: qsTr("Site Amnezia")
-
-                rightImageSource: "qrc:/images/controls/external-link.svg"
-
-                onClicked: {
-                    Qt.openUrlExternally(LanguageUiController.getCurrentSiteUrl())
-                }
             }
         }
     }

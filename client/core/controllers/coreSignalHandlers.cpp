@@ -83,6 +83,7 @@ void CoreSignalHandlers::initAllHandlers()
     initAllowedDnsModelUpdateHandler();
     initAppSplitTunnelingModelUpdateHandler();
     initPrepareConfigHandler();
+    initTrafficSpeedHandler();
     initUnsupportedConnectDrawerHandler();
     initBackNavigationHandler();
     initStrictKillSwitchHandler();
@@ -397,6 +398,10 @@ void CoreSignalHandlers::initSitesModelUpdateHandler()
     connect(m_coreController->m_appSettingsRepository, &SecureAppSettingsRepository::sitesChanged, m_coreController->m_ipSplitTunnelingUiController, &IpSplitTunnelingUiController::updateModel);
     connect(m_coreController->m_appSettingsRepository, &SecureAppSettingsRepository::sitesSplitTunnelingEnabledChanged, m_coreController->m_ipSplitTunnelingUiController, &IpSplitTunnelingUiController::updateModel);
     connect(m_coreController->m_appSettingsRepository, &SecureAppSettingsRepository::routeModeChanged, m_coreController->m_ipSplitTunnelingUiController, &IpSplitTunnelingUiController::updateModel);
+
+    connect(m_coreController->m_appSettingsRepository, &SecureAppSettingsRepository::sitesChanged, m_coreController->m_connectionUiController, &ConnectionUiController::scheduleReconnect);
+    connect(m_coreController->m_appSettingsRepository, &SecureAppSettingsRepository::sitesSplitTunnelingEnabledChanged, m_coreController->m_connectionUiController, &ConnectionUiController::scheduleReconnect);
+    connect(m_coreController->m_appSettingsRepository, &SecureAppSettingsRepository::routeModeChanged, m_coreController->m_connectionUiController, &ConnectionUiController::scheduleReconnect);
 }
 
 void CoreSignalHandlers::initAllowedDnsModelUpdateHandler()
@@ -448,6 +453,14 @@ void CoreSignalHandlers::initPrepareConfigHandler()
 
         m_coreController->m_connectionUiController->openConnection();
     });
+}
+
+void CoreSignalHandlers::initTrafficSpeedHandler()
+{
+    if (m_coreController->m_vpnConnection) {
+        connect(m_coreController->m_vpnConnection.get(), &VpnConnection::bytesChanged, m_coreController->m_connectionUiController,
+                &ConnectionUiController::onBytesChanged);
+    }
 }
 
 void CoreSignalHandlers::initUnsupportedConnectDrawerHandler()

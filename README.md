@@ -1,3 +1,8 @@
+> [!IMPORTANT]
+> **Это форк BUDAROFF.** Ползунок у каждого сервера, переключение серверов в один клик, раздельное туннелирование без отключения VPN, настоящий строгий Kill Switch и строка состояния со скоростью. Подробности и сборка на macOS — в **[FORK.md](FORK.md)**.
+>
+> **This is the BUDAROFF fork** with per-server toggles, one-click switching, live split tunneling, a real strict kill switch and a speed status bar. See **[FORK.md](FORK.md)**.
+
 # Amnezia VPN
 
 ### _The best client for self-hosted VPN_

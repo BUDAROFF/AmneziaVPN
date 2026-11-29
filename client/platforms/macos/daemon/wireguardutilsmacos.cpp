@@ -177,6 +177,8 @@ bool WireguardUtilsMacos::addInterface(const InterfaceConfig& config) {
     logger.error() << "Interface configuration failed:" << strerror(err);
   } else {
     if (config.m_killSwitchEnabled) {
+      KillSwitch::instance()->refresh(true);
+
       FirewallParams params { };
       params.dnsServers.append(config.m_primaryDnsServer);
       if (!config.m_secondaryDnsServer.isEmpty()) {

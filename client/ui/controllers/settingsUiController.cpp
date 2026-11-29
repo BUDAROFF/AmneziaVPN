@@ -245,12 +245,9 @@ bool SettingsUiController::isKillSwitchEnabled()
 void SettingsUiController::toggleKillSwitch(bool enable)
 {
     m_settingsController->toggleKillSwitch(enable);
+    m_settingsController->toggleStrictKillSwitch(enable);
     emit killSwitchEnabledChanged();
-    if (enable == false) {
-        emit strictKillSwitchEnabledChanged(false);
-    } else {
-        emit strictKillSwitchEnabledChanged(isStrictKillSwitchEnabled());
-    }
+    emit strictKillSwitchEnabledChanged(enable);
 }
 
 bool SettingsUiController::isStrictKillSwitchEnabled()

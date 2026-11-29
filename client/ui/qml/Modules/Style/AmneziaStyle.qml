@@ -54,6 +54,7 @@ QtObject {
         readonly property color statusDestructive: '#F87171'
         readonly property color statusWarning: '#EAB308'
         readonly property color statusSuccess: '#4ADE80'
+        readonly property color statusInfo: '#38BDF8'
 
         readonly property color promoRecommendation: '#A78BFA'
         readonly property color promoUpdate: '#38BDF8'

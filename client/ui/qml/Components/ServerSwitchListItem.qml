@@ -7,12 +7,17 @@ import Style 1.0
 
 import "../Controls2"
 
-RadioItemType {
+ListItemType {
     id: root
 
+    property bool active: false
     property bool showWarning: false
 
+    signal activationRequested()
+    signal deactivationRequested()
     signal settingsRequested()
+
+    interactive: false
 
     Item {
         Layout.preferredWidth: 48
@@ -36,5 +41,23 @@ RadioItemType {
         Accessible.name: qsTr("Server settings")
 
         onClicked: root.settingsRequested()
+    }
+
+    SwitchType {
+        id: switcher
+
+        Layout.leftMargin: 8
+
+        checked: root.active
+        Accessible.name: root.text
+
+        onToggled: {
+            if (checked) {
+                root.activationRequested()
+            } else {
+                root.deactivationRequested()
+            }
+            checked = Qt.binding(function() { return root.active })
+        }
     }
 }

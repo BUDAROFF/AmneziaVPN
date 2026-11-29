@@ -141,6 +141,31 @@
 <context>
     <name>ConnectionUiController</name>
     <message>
+        <location filename="../ui/controllers/connectionUiController.cpp" line="1"/>
+        <source>bit/s</source>
+        <translation>бит/с</translation>
+    </message>
+    <message>
+        <location filename="../ui/controllers/connectionUiController.cpp" line="1"/>
+        <source>Kbit/s</source>
+        <translation>Кбит/с</translation>
+    </message>
+    <message>
+        <location filename="../ui/controllers/connectionUiController.cpp" line="1"/>
+        <source>Mbit/s</source>
+        <translation>Мбит/с</translation>
+    </message>
+    <message>
+        <location filename="../ui/controllers/connectionUiController.cpp" line="1"/>
+        <source>Gbit/s</source>
+        <translation>Гбит/с</translation>
+    </message>
+    <message>
+        <location filename="../ui/controllers/connectionUiController.cpp" line="1"/>
+        <source>Tbit/s</source>
+        <translation>Тбит/с</translation>
+    </message>
+    <message>
         <location filename="../ui/controllers/connectionUiController.cpp" line="59"/>
         <source>Connecting...</source>
         <translation>Подключение...</translation>

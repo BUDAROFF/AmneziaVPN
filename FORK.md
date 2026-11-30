@@ -1,10 +1,10 @@
 # AmneziaVPN — сборка BUDAROFF
 
-Форк официального клиента [AmneziaVPN](https://github.com/amnezia-vpn/amnezia-client) для тех, кто держит **собственные серверы** и работает по протоколу **AmneziaWG 3.1**. Здесь сделано то, о чём пользователи давно просят в issues и чатах: подключаться и переключаться в один клик, править раздельное туннелирование без отключения VPN, по-настоящему блокировать интернет без VPN, видеть состояние соединения и скорость прямо в окне — и наконец открывать страницы с первого раза, а не после обновления.
+Независимая сборка на основе официального клиента [AmneziaVPN](https://github.com/amnezia-vpn/amnezia-client) для тех, кто держит **собственные серверы** и работает по протоколу **AmneziaWG 3.1**. Здесь сделано то, о чём пользователи давно просят в issues и чатах: подключаться и переключаться в один клик, править раздельное туннелирование без отключения VPN, по-настоящему блокировать интернет без VPN, видеть состояние соединения и скорость прямо в окне — и наконец открывать страницы с первого раза, а не после обновления.
 
 Основа — официальный код `dev` на коммите `4f0fa34` (версия 5.1.1.11). Протокол, установка серверов по SSH, шифрование и хранение ключей не тронуты: изменён только интерфейс клиента, логика подключения и сборка. Проверено на macOS (Apple Silicon).
 
-*English summary: a fork of the official AmneziaVPN client for self-hosted AmneziaWG servers. It fixes pages that only load after a refresh (the kill switch firewall was blocking IPv6 inside the tunnel) and adds a toggle-per-server home screen, one-click server switching, live split-tunneling updates without disconnecting, a real strict kill switch that blocks traffic when the VPN is turned off manually, a kill switch toggle on the home screen, and a status bar with a connection "traffic light" and live up/down speed. Build fixes allow an unsigned local macOS build.*
+*English summary: an independent build based on the official AmneziaVPN client for self-hosted AmneziaWG servers. It fixes pages that only load after a refresh (the kill switch firewall was blocking IPv6 inside the tunnel) and adds a toggle-per-server home screen, one-click server switching, live split-tunneling updates without disconnecting, a real strict kill switch that blocks traffic when the VPN is turned off manually, a kill switch toggle on the home screen, and a status bar with a connection "traffic light" and live up/down speed. Build fixes allow an unsigned local macOS build.*
 
 ---
 
@@ -94,8 +94,8 @@ aqt install-qt mac desktop 6.10.1 clang_64 \
   -O ~/Qt
 
 # Исходники (обязательно с подмодулями)
-git clone --recurse-submodules -b awg-macos https://github.com/BUDAROFF/amnezia-client.git
-cd amnezia-client
+git clone --recurse-submodules -b awg-macos https://github.com/BUDAROFF/AmneziaVPN.git
+cd AmneziaVPN
 
 # Сборка
 export SDKROOT=$(xcrun --sdk macosx --show-sdk-path)

@@ -25,6 +25,8 @@ public:
     ErrorCode startMzImpl();
     ErrorCode stopMzImpl();
 
+    void updateConfig(const QJsonObject &configuration);
+
 private:
 
     QScopedPointer<ControllerImpl> m_impl;

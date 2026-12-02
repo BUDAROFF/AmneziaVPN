@@ -9,6 +9,8 @@
 #include <QJsonDocument>
 #include <QJsonArray>
 #include <QHostInfo>
+#include <QDateTime>
+#include <QTimer>
 
 #include "core/utils/errorCodes.h"
 #include "core/utils/routeModes.h"
@@ -40,6 +42,8 @@ public:
 
 private slots:
     void onHostResolved(const QHostInfo &hostInfo);
+    void onHostRefreshed(const QHostInfo &hostInfo);
+    void refreshHostnames();
 
 private:
     void fillSites();
@@ -48,10 +52,13 @@ private:
     bool validateHostname(const QString &hostname) const;
     void processSiteAfterResolve(const QString &hostname, const QStringList &ips);
     void processSite(const QString &hostname, const QStringList &ips);
+    static QStringList ipv4Addresses(const QHostInfo &hostInfo);
 
     SecureAppSettingsRepository* m_appSettingsRepository;
     RouteMode m_currentRouteMode;
     QVector<QPair<QString, QStringList>> m_sites;
+    QTimer m_refreshTimer;
+    QHash<QString, QHash<QString, QDateTime>> m_ipLastSeen;
 };
 
 #endif // IPSPLITTUNNELINGCONTROLLER_H

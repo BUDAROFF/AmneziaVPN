@@ -81,6 +81,12 @@ ErrorCode WireguardProtocol::startMzImpl()
     return ErrorCode::NoError;
 }
 
+void WireguardProtocol::updateConfig(const QJsonObject &configuration)
+{
+    m_rawConfig = configuration;
+    startMzImpl();
+}
+
 ErrorCode WireguardProtocol::stopMzImpl()
 {
     m_impl->deactivate();

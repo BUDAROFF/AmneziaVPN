@@ -13,6 +13,81 @@ IpSplitTunnelingController::IpSplitTunnelingController(SecureAppSettingsReposito
         m_currentRouteMode = RouteMode::VpnOnlyForwardSites;
     }
     fillSites();
+
+    m_refreshTimer.setInterval(60 * 1000);
+    connect(&m_refreshTimer, &QTimer::timeout, this, &IpSplitTunnelingController::refreshHostnames);
+    m_refreshTimer.start();
+    QTimer::singleShot(0, this, &IpSplitTunnelingController::refreshHostnames);
+}
+
+void IpSplitTunnelingController::refreshHostnames()
+{
+    if (!isSplitTunnelingEnabled()) {
+        return;
+    }
+
+    for (const auto &site : std::as_const(m_sites)) {
+        if (!NetworkUtilities::ipAddressWithSubnetRegExp().exactMatch(site.first)) {
+            QHostInfo::lookupHost(site.first, this, &IpSplitTunnelingController::onHostRefreshed);
+        }
+    }
+}
+
+void IpSplitTunnelingController::onHostRefreshed(const QHostInfo &hostInfo)
+{
+    constexpr qint64 ipLifetimeSecs = 24 * 60 * 60;
+
+    const QStringList resolvedIps = ipv4Addresses(hostInfo);
+    if (resolvedIps.isEmpty()) {
+        return;
+    }
+
+    const QString hostname = hostInfo.hostName();
+    const QDateTime now = QDateTime::currentDateTimeUtc();
+    QHash<QString, QDateTime> &lastSeen = m_ipLastSeen[hostname];
+    for (const QString &ip : resolvedIps) {
+        lastSeen.insert(ip, now);
+    }
+
+    for (auto &site : m_sites) {
+        if (site.first != hostname) {
+            continue;
+        }
+
+        QStringList keptIps;
+        for (const QString &ip : std::as_const(site.second)) {
+            if (!lastSeen.contains(ip)) {
+                lastSeen.insert(ip, now);
+            }
+            if (lastSeen.value(ip).secsTo(now) < ipLifetimeSecs) {
+                keptIps.append(ip);
+            }
+        }
+        for (const QString &ip : resolvedIps) {
+            if (!keptIps.contains(ip)) {
+                keptIps.append(ip);
+            }
+        }
+
+        if (keptIps != site.second) {
+            qDebug() << "[SplitTunneling] Updated addresses for" << hostname << ":" << keptIps;
+            site.second = keptIps;
+            m_appSettingsRepository->replaceVpnSiteIps(m_currentRouteMode, hostname, keptIps);
+        }
+        return;
+    }
+}
+
+QStringList IpSplitTunnelingController::ipv4Addresses(const QHostInfo &hostInfo)
+{
+    QStringList ipv4;
+    for (const QHostAddress &addr : hostInfo.addresses()) {
+        if (addr.protocol() == QAbstractSocket::NetworkLayerProtocol::IPv4Protocol) {
+            ipv4.append(addr.toString());
+        }
+    }
+    ipv4.removeDuplicates();
+    return ipv4;
 }
 
 bool IpSplitTunnelingController::addSiteInternal(const QString &hostname, const QStringList &ips)
@@ -177,16 +252,8 @@ bool IpSplitTunnelingController::validateHostname(const QString &hostname) const
 
 void IpSplitTunnelingController::onHostResolved(const QHostInfo &hostInfo)
 {
-    const QList<QHostAddress> &addresses = hostInfo.addresses();
     QString hostname = hostInfo.hostName();
-
-    QStringList allIpv4;
-    for (const QHostAddress &addr : addresses) {
-        if (addr.protocol() == QAbstractSocket::NetworkLayerProtocol::IPv4Protocol) {
-            allIpv4.append(addr.toString());
-        }
-    }
-    allIpv4.removeDuplicates();
+    const QStringList allIpv4 = ipv4Addresses(hostInfo);
     qDebug() << "[SplitTunneling] Host resolved:" << hostname
              << "-> adding all IPv4 addresses to list:" << allIpv4;
 

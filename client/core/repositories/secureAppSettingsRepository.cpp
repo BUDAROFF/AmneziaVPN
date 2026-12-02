@@ -189,6 +189,17 @@ void SecureAppSettingsRepository::removeVpnSite(RouteMode mode, const QString &s
     emit sitesChanged(mode);
 }
 
+void SecureAppSettingsRepository::replaceVpnSiteIps(RouteMode mode, const QString &site, const QStringList &ips)
+{
+    QVariantMap sites = vpnSites(mode);
+    if (!sites.contains(site))
+        return;
+
+    sites.insert(site, ips);
+    setVpnSites(mode, sites);
+    emit sitesChanged(mode);
+}
+
 void SecureAppSettingsRepository::removeAllVpnSites(RouteMode mode)
 {
     setVpnSites(mode, QVariantMap());

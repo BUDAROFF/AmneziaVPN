@@ -54,6 +54,7 @@ public slots:
     void disconnectFromVpn();
 
     void onKillSwitchModeChanged(bool enabled);
+    void updateSplitTunneling();
     void disconnectSlots();
 
     void setConnectionState(Vpn::ConnectionState state);
@@ -64,6 +65,7 @@ signals:
     void vpnProtocolError(amnezia::ErrorCode error);
 
     void serviceIsNotReady();
+    void splitTunnelingReconnectRequired();
 
 protected slots:
     void onBytesChanged(quint64 receivedBytes, quint64 sentBytes);

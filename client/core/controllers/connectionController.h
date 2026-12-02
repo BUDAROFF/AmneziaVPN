@@ -45,6 +45,7 @@ public:
 #endif
 
     void onKillSwitchModeChanged(bool enabled);
+    void updateSplitTunneling();
 
     ErrorCode lastConnectionError() const;
 
@@ -68,6 +69,7 @@ signals:
     void openConnectionRequested(const QString &serverId, DockerContainer container, const QJsonObject &vpnConfiguration);
     void closeConnectionRequested();
     void killSwitchModeChangedRequested(bool enabled);
+    void splitTunnelingUpdateRequested();
 
 #ifdef Q_OS_ANDROID
     void restoreConnectionRequested();

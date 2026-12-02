@@ -399,9 +399,14 @@ void CoreSignalHandlers::initSitesModelUpdateHandler()
     connect(m_coreController->m_appSettingsRepository, &SecureAppSettingsRepository::sitesSplitTunnelingEnabledChanged, m_coreController->m_ipSplitTunnelingUiController, &IpSplitTunnelingUiController::updateModel);
     connect(m_coreController->m_appSettingsRepository, &SecureAppSettingsRepository::routeModeChanged, m_coreController->m_ipSplitTunnelingUiController, &IpSplitTunnelingUiController::updateModel);
 
-    connect(m_coreController->m_appSettingsRepository, &SecureAppSettingsRepository::sitesChanged, m_coreController->m_connectionUiController, &ConnectionUiController::scheduleReconnect);
-    connect(m_coreController->m_appSettingsRepository, &SecureAppSettingsRepository::sitesSplitTunnelingEnabledChanged, m_coreController->m_connectionUiController, &ConnectionUiController::scheduleReconnect);
-    connect(m_coreController->m_appSettingsRepository, &SecureAppSettingsRepository::routeModeChanged, m_coreController->m_connectionUiController, &ConnectionUiController::scheduleReconnect);
+    connect(m_coreController->m_appSettingsRepository, &SecureAppSettingsRepository::sitesChanged, m_coreController->m_connectionUiController, &ConnectionUiController::scheduleSplitTunnelingUpdate);
+    connect(m_coreController->m_appSettingsRepository, &SecureAppSettingsRepository::sitesSplitTunnelingEnabledChanged, m_coreController->m_connectionUiController, &ConnectionUiController::scheduleSplitTunnelingUpdate);
+    connect(m_coreController->m_appSettingsRepository, &SecureAppSettingsRepository::routeModeChanged, m_coreController->m_connectionUiController, &ConnectionUiController::scheduleSplitTunnelingUpdate);
+
+    if (m_coreController->m_vpnConnection) {
+        connect(m_coreController->m_vpnConnection.get(), &VpnConnection::splitTunnelingReconnectRequired, m_coreController->m_connectionUiController,
+                &ConnectionUiController::reconnect);
+    }
 }
 
 void CoreSignalHandlers::initAllowedDnsModelUpdateHandler()

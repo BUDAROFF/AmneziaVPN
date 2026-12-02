@@ -26,6 +26,10 @@ ConnectionUiController::ConnectionUiController(ConnectionController* connectionC
     m_reconnectTimer.setInterval(700);
     connect(&m_reconnectTimer, &QTimer::timeout, this, &ConnectionUiController::reconnect);
 
+    m_splitTunnelingUpdateTimer.setSingleShot(true);
+    m_splitTunnelingUpdateTimer.setInterval(700);
+    connect(&m_splitTunnelingUpdateTimer, &QTimer::timeout, m_connectionController, &ConnectionController::updateSplitTunneling);
+
     m_state = Vpn::ConnectionState::Disconnected;
 }
 
@@ -89,6 +93,13 @@ void ConnectionUiController::scheduleReconnect()
 {
     if (isConnected() || isConnectionInProgress()) {
         m_reconnectTimer.start();
+    }
+}
+
+void ConnectionUiController::scheduleSplitTunnelingUpdate()
+{
+    if (isConnected()) {
+        m_splitTunnelingUpdateTimer.start();
     }
 }
 

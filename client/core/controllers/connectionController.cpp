@@ -32,6 +32,7 @@ ConnectionController::ConnectionController(SecureServersRepository* serversRepos
     connect(this, &ConnectionController::openConnectionRequested, m_vpnConnection, &VpnConnection::connectToVpn, Qt::QueuedConnection);
     connect(this, &ConnectionController::closeConnectionRequested, m_vpnConnection, &VpnConnection::disconnectFromVpn, Qt::QueuedConnection);
     connect(this, &ConnectionController::killSwitchModeChangedRequested, m_vpnConnection, &VpnConnection::onKillSwitchModeChanged, Qt::QueuedConnection);
+    connect(this, &ConnectionController::splitTunnelingUpdateRequested, m_vpnConnection, &VpnConnection::updateSplitTunneling, Qt::QueuedConnection);
 #ifdef Q_OS_ANDROID
     connect(this, &ConnectionController::restoreConnectionRequested, m_vpnConnection, &VpnConnection::restoreConnection, Qt::QueuedConnection);
 #endif
@@ -240,6 +241,13 @@ void ConnectionController::restoreConnection()
     }
 }
 #endif
+
+void ConnectionController::updateSplitTunneling()
+{
+    if (m_vpnConnection) {
+        emit splitTunnelingUpdateRequested();
+    }
+}
 
 void ConnectionController::onKillSwitchModeChanged(bool enabled)
 {

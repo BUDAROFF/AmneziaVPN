@@ -402,6 +402,23 @@ void VpnConnection::appendKillSwitchConfig()
     m_vpnConfiguration.insert(configKey::allowedDnsServers, QVariant(m_appSettingsRepository->getAllowedDnsServers()).toJsonValue());
 }
 
+void VpnConnection::updateSplitTunneling()
+{
+    if (m_connectionState != Vpn::ConnectionState::Connected) {
+        return;
+    }
+
+#ifdef AMNEZIA_DESKTOP
+    if (auto *wireguardProtocol = qobject_cast<WireguardProtocol *>(m_vpnProtocol.data())) {
+        appendSplitTunnelingConfig();
+        wireguardProtocol->updateConfig(m_vpnConfiguration);
+        return;
+    }
+#endif
+
+    emit splitTunnelingReconnectRequired();
+}
+
 void VpnConnection::appendSplitTunnelingConfig()
 {
     if (!m_appSettingsRepository) {

@@ -43,6 +43,7 @@ public slots:
     void connectToServer(const QString &serverId);
     void reconnect();
     void scheduleReconnect();
+    void scheduleSplitTunnelingUpdate();
 
     bool isRevokeBlockedDuringActiveConnection(const QString &serverId, int containerIndex, const QString &clientId) const;
 
@@ -78,6 +79,7 @@ private:
     double m_uploadBitsPerSecond = 0;
 
     QTimer m_reconnectTimer;
+    QTimer m_splitTunnelingUpdateTimer;
     bool m_isReconnectPending = false;
 
     bool m_isConnected = false;

@@ -1,7 +1,7 @@
 > [!IMPORTANT]
-> **Это независимая сборка BUDAROFF на основе AmneziaVPN.** Страницы грузятся с первого раза (исправлен Kill Switch, ломавший IPv6 в туннеле), ползунок у каждого сервера, переключение серверов в один клик, раздельное туннелирование без отключения VPN, настоящий строгий Kill Switch и строка состояния со скоростью. Подробности и сборка на macOS — в **[FORK.md](FORK.md)**.
+> **AmneziaVPN BUDAROFF — независимый клиент AmneziaWG для своих серверов на основе AmneziaVPN.** Переписано раздельное туннелирование: изменения применяются без переподключения, адреса сайтов обновляются сами. Серверы ставятся на **модуль ядра AmneziaWG** вместо медленной программной версии: процессор VPS загружен в разы меньше, хостинг не урезает мощность и скорость. А ещё ползунок у каждого сервера, переключение в один клик, настоящий строгий Kill Switch, страницы с первого раза и строка состояния со скоростью. Подробности и сборка — в **[FORK.md](FORK.md)**, готовый установщик для macOS — в **[релизах](https://github.com/BUDAROFF/AmneziaVPN/releases/latest)**.
 >
-> **This is an independent BUDAROFF build of AmneziaVPN**: fixes pages loading only after a refresh, plus per-server toggles, one-click switching, live split tunneling, a real strict kill switch and a speed status bar. See **[FORK.md](FORK.md)**.
+> **AmneziaVPN BUDAROFF is an independent AmneziaWG client for self-hosted servers based on AmneziaVPN**: rewritten live split tunneling with auto-refreshed domain IPs, the AmneziaWG kernel module instead of CPU-hungry userspace amneziawg-go, per-server toggles, one-click switching, a real strict kill switch and a speed status bar. See **[FORK.md](FORK.md)**.
 
 # Amnezia VPN
 

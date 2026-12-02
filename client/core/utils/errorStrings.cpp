@@ -75,6 +75,10 @@ QString errorString(ErrorCode code) {
                                    "Applying these settings will recreate it with new keys, and all existing "
                                    "configurations will stop working.");
         break;
+    case(ErrorCode::AwgKernelModuleInstallFailed):
+        errorMessage = QObject::tr("Failed to install the AmneziaWG kernel module. AmneziaWG keeps working in userspace. "
+                                   "The reason is in the application logs.");
+        break;
     case(ErrorCode::ServerContainerRuntimeNotSupported): errorMessage = QObject::tr("Server error: The default container runtime available for installation on this server is not supported.\n Install Docker Engine on the server manually and try again."); break;
     case(ErrorCode::ContainerRuntimeServiceNotRunning): errorMessage = QObject::tr("Container runtime error: The container runtime service is not running.\n Check the container runtime service on the server, or wait about a minute and try again."); break;
 

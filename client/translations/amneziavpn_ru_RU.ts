@@ -604,6 +604,11 @@ Can&apos;t be disabled for current server</source>
 <context>
     <name>InstallUiController</name>
     <message>
+        <location filename="../ui/controllers/selfhosted/installUiController.cpp" line="1"/>
+        <source>AmneziaWG kernel module was installed on server '%1'</source>
+        <translation>Модуль ядра AmneziaWG установлен на сервер «%1»</translation>
+    </message>
+    <message>
         <location filename="../ui/controllers/selfhosted/installUiController.cpp" line="133"/>
         <location filename="../ui/controllers/selfhosted/installUiController.cpp" line="175"/>
         <source>%1 installed successfully. </source>
@@ -4885,6 +4890,36 @@ Only one can be active at a time: VPN or local proxy</source>
 <context>
     <name>PageSettingsServerData</name>
     <message>
+        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="1"/>
+        <source>AmneziaWG kernel module</source>
+        <translation>Модуль ядра AmneziaWG</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="1"/>
+        <source>Installed: AmneziaWG runs in the Linux kernel</source>
+        <translation>Установлен: AmneziaWG работает в ядре Linux</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="1"/>
+        <source>Not installed: AmneziaWG runs in userspace and loads the CPU more. Tap to install</source>
+        <translation>Не установлен: AmneziaWG работает в пользовательском режиме и сильнее нагружает процессор. Нажмите, чтобы установить</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="1"/>
+        <source>Do you want to install the AmneziaWG kernel module?</source>
+        <translation>Установить модуль ядра AmneziaWG?</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="1"/>
+        <source>Packages will be installed from the Amnezia repository. It may take several minutes. The AmneziaWG service will restart, and connected users will reconnect within seconds.</source>
+        <translation>Пакеты будут установлены из репозитория Amnezia. Это может занять несколько минут. Служба AmneziaWG перезапустится, подключённые пользователи переподключатся за несколько секунд.</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="1"/>
+        <source>Installing the kernel module on %1</source>
+        <translation>Установка модуля ядра на %1</translation>
+    </message>
+    <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="36"/>
         <source>All installed containers have been added to the application</source>
         <translation>Все установленные протоколы и сервисы были добавлены в приложение</translation>
@@ -6286,6 +6321,11 @@ Only one can be active at a time: VPN or local proxy</source>
 </context>
 <context>
     <name>QObject</name>
+    <message>
+        <location filename="../core/utils/errorStrings.cpp" line="1"/>
+        <source>Failed to install the AmneziaWG kernel module. AmneziaWG keeps working in userspace. The reason is in the application logs.</source>
+        <translation>Не удалось установить модуль ядра AmneziaWG. AmneziaWG продолжает работать в пользовательском режиме. Причина — в журналах приложения.</translation>
+    </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="11"/>
         <source>No error</source>

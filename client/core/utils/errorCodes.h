@@ -48,6 +48,7 @@ namespace amnezia
         ServerDataVolumeNotRemoved = 225,
         XrayKeyGenerationFailed = 226,
         XrayKeyMigrationNeedsConfirm = 227,
+        AwgKernelModuleInstallFailed = 228,
 
         // Ssh connection errors
         SshRequestDeniedError = 300,

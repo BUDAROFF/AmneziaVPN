@@ -43,6 +43,8 @@ public:
 
     ErrorCode rebootServer(const QString &serverId);
     ErrorCode updateServerPackages(const QString &serverId);
+    ErrorCode queryAwgKernelModuleUsage(const QString &serverId, bool &isAwgInstalled, bool &isKernelModuleUsed);
+    ErrorCode installAwgKernelModule(const QString &serverId);
     ErrorCode removeAllContainers(const QString &serverId);
     ErrorCode removeContainer(const QString &serverId, DockerContainer container);
 
@@ -102,6 +104,11 @@ signals:
 private:
     ErrorCode installDockerWorker(const ServerCredentials &credentials, DockerContainer container, SshSession &sshSession);
     ErrorCode prepareHostWorker(const ServerCredentials &credentials, DockerContainer container, SshSession &sshSession);
+    void installAwgKernelModuleWorker(const ServerCredentials &credentials, SshSession &sshSession);
+    void installAwgKernelModuleFromClient(const ServerCredentials &credentials, SshSession &sshSession,
+                                          const QString &distribution, const QString &architecture);
+    ErrorCode readAwgKernelModuleUsage(const ServerCredentials &credentials, SshSession &sshSession,
+                                       bool &isAwgInstalled, bool &isKernelModuleUsed);
     ErrorCode buildContainerWorker(const ServerCredentials &credentials, DockerContainer container, const ContainerConfig &config, SshSession &sshSession);
     ErrorCode runContainerWorker(const ServerCredentials &credentials, DockerContainer container, ContainerConfig &config, SshSession &sshSession);
     ErrorCode configureContainerWorker(const ServerCredentials &credentials, DockerContainer container, ContainerConfig &config, SshSession &sshSession);

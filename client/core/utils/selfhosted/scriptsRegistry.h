@@ -22,6 +22,7 @@ enum SharedScriptType {
     prepare_host,
     install_docker,
     install_conntrack,
+    install_awg_kernel_module,
     build_container,
     remove_container,
     remove_all_containers,

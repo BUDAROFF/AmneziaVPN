@@ -521,6 +521,40 @@ void InstallUiController::updateServerPackages(const QString &serverId)
     }
 }
 
+void InstallUiController::refreshAwgKernelModuleUsage(const QString &serverId)
+{
+    struct Usage
+    {
+        bool isAwgInstalled = false;
+        bool isKernelModuleUsed = false;
+    };
+    InstallController *installController = m_installController;
+    auto *watcher = new QFutureWatcher<Usage>(this);
+    QObject::connect(watcher, &QFutureWatcher<Usage>::finished, this, [this, watcher, serverId]() {
+        const Usage usage = watcher->result();
+        watcher->deleteLater();
+        emit awgKernelModuleUsageRefreshed(serverId, usage.isAwgInstalled, usage.isKernelModuleUsed);
+    });
+    QFuture<Usage> future = QtConcurrent::run([installController, serverId]() -> Usage {
+        Usage usage;
+        installController->queryAwgKernelModuleUsage(serverId, usage.isAwgInstalled, usage.isKernelModuleUsed);
+        return usage;
+    });
+    watcher->setFuture(future);
+}
+
+void InstallUiController::installAwgKernelModule(const QString &serverId)
+{
+    const QString serverName = m_serversController->notificationDisplayName(serverId);
+
+    const auto errorCode = m_installController->installAwgKernelModule(serverId);
+    if (errorCode == ErrorCode::NoError) {
+        emit installAwgKernelModuleFinished(tr("AmneziaWG kernel module was installed on server '%1'").arg(serverName));
+    } else {
+        emit installationErrorOccurred(errorCode);
+    }
+}
+
 void InstallUiController::removeServer(const QString &serverId)
 {
     if (serverId.isEmpty()) {

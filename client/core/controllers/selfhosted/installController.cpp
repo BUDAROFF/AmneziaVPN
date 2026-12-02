@@ -5,7 +5,10 @@
 #include <QCoreApplication>
 #include <QDebug>
 #include <QEventLoop>
+#include <QFileInfo>
 #include <QFutureWatcher>
+#include <QNetworkAccessManager>
+#include <QNetworkReply>
 #include <QRegularExpression>
 #include <QThread>
 #include <QtConcurrent>
@@ -168,6 +171,23 @@ namespace
         static const QRegularExpression reLeft(QStringLiteral("amnezia_volume_left=(\\S+)"));
         return reLeft.match(out).hasMatch();
     }
+
+    bool downloadFile(const QUrl &url, QByteArray &data)
+    {
+        QNetworkAccessManager manager;
+        QNetworkRequest request(url);
+        request.setTransferTimeout(60000);
+        QNetworkReply *reply = manager.get(request);
+        QEventLoop loop;
+        QObject::connect(reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);
+        loop.exec(QEventLoop::ExcludeUserInputEvents);
+        if (reply->error() != QNetworkReply::NoError) {
+            qWarning() << "InstallController: failed to download" << url.toString() << reply->errorString();
+            return false;
+        }
+        data = reply->readAll();
+        return true;
+    }
 }
 
 InstallController::InstallController(SecureServersRepository *serversRepository,
@@ -212,6 +232,10 @@ ErrorCode InstallController::setupContainer(const ServerCredentials &credentials
     e = prepareHostWorker(credentials, container, sshSession);
     if (e)
         return e;
+
+    if (container == DockerContainer::Awg2) {
+        installAwgKernelModuleWorker(credentials, sshSession);
+    }
 
     QMap<QString, QString> xrayStateToMigrate;
     if (isUpdate) {
@@ -1176,6 +1200,115 @@ ErrorCode InstallController::prepareHostWorker(const ServerCredentials &credenti
                                                                          amnezia::genBaseVars(credentials, container, QString(), QString())));
 }
 
+void InstallController::installAwgKernelModuleWorker(const ServerCredentials &credentials, SshSession &sshSession)
+{
+    QString output;
+    auto collectOutput = [&output](const QString &data, libssh::Client &) {
+        output += data + "\n";
+        return ErrorCode::NoError;
+    };
+    sshSession.runScript(
+            credentials,
+            sshSession.replaceVars(amnezia::scriptData(SharedScriptType::install_awg_kernel_module),
+                                   amnezia::genBaseVars(credentials, DockerContainer::None, QString(), QString())),
+            collectOutput, collectOutput);
+    qDebug().noquote() << "InstallController::installAwgKernelModuleWorker:" << output;
+
+    static const QRegularExpression repositoryUnreachable(QStringLiteral("AWG_REPO_UNREACHABLE (\\S+) (\\S+)"));
+    const QRegularExpressionMatch match = repositoryUnreachable.match(output);
+    if (match.hasMatch()) {
+        installAwgKernelModuleFromClient(credentials, sshSession, match.captured(1), match.captured(2));
+    }
+}
+
+void InstallController::installAwgKernelModuleFromClient(const ServerCredentials &credentials, SshSession &sshSession,
+                                                         const QString &distribution, const QString &architecture)
+{
+    const QString repositoryUrl = QStringLiteral("https://ppa.launchpadcontent.net/amnezia/ppa/ubuntu/");
+    const QString remoteDir = QStringLiteral("/tmp/amneziawg-offline");
+
+    QByteArray packagesIndex;
+    if (!downloadFile(QUrl(repositoryUrl
+                           + QStringLiteral("dists/%1/main/binary-%2/Packages.gz").arg(distribution, architecture)),
+                      packagesIndex)) {
+        return;
+    }
+
+    sshSession.runScript(credentials, QStringLiteral("rm -rf %1 && mkdir -p %1").arg(remoteDir));
+    if (sshSession.uploadFileToHost(credentials, packagesIndex, remoteDir + QStringLiteral("/Packages.gz"))
+        != ErrorCode::NoError) {
+        qWarning() << "InstallController::installAwgKernelModuleFromClient: failed to upload the package index";
+        return;
+    }
+
+    QString packageFiles;
+    auto collectPackageFiles = [&packageFiles](const QString &data, libssh::Client &) {
+        packageFiles += data + "\n";
+        return ErrorCode::NoError;
+    };
+    sshSession.runScript(
+            credentials,
+            QStringLiteral("gunzip -c %1/Packages.gz | "
+                           "awk '/^Package:/{package=$2} /^Filename:/ && package ~ /^amneziawg/{file[package]=$2} "
+                           "END{for (package in file) print file[package]}'")
+                    .arg(remoteDir),
+            collectPackageFiles);
+
+    const QStringList files = packageFiles.split(QRegularExpression(QStringLiteral("\\s+")), Qt::SkipEmptyParts);
+    if (files.isEmpty()) {
+        qWarning() << "InstallController::installAwgKernelModuleFromClient: no amneziawg packages for" << distribution
+                   << architecture;
+        return;
+    }
+
+    for (const QString &file : files) {
+        QByteArray package;
+        if (!downloadFile(QUrl(repositoryUrl + file), package)) {
+            return;
+        }
+        const QString remotePath = remoteDir + QLatin1Char('/') + QFileInfo(file).fileName();
+        if (sshSession.uploadFileToHost(credentials, package, remotePath) != ErrorCode::NoError) {
+            qWarning() << "InstallController::installAwgKernelModuleFromClient: failed to upload" << file;
+            return;
+        }
+    }
+
+    QString output;
+    auto collectOutput = [&output](const QString &data, libssh::Client &) {
+        output += data + "\n";
+        return ErrorCode::NoError;
+    };
+    sshSession.runScript(
+            credentials,
+            QStringLiteral("export DEBIAN_FRONTEND=noninteractive; "
+                           "sudo apt-get -yq install %1/*.deb && sudo modprobe amneziawg && "
+                           "echo amneziawg | sudo tee /etc/modules-load.d/amneziawg.conf > /dev/null && "
+                           "echo \"amneziawg kernel module installed from packages uploaded by the client\"; "
+                           "rm -rf %1")
+                    .arg(remoteDir),
+            collectOutput, collectOutput);
+    qDebug().noquote() << "InstallController::installAwgKernelModuleFromClient:" << output;
+}
+
+ErrorCode InstallController::readAwgKernelModuleUsage(const ServerCredentials &credentials, SshSession &sshSession,
+                                                      bool &isAwgInstalled, bool &isKernelModuleUsed)
+{
+    QString stdOut;
+    auto cbReadStdOut = [&](const QString &data, libssh::Client &) {
+        stdOut += data;
+        return ErrorCode::NoError;
+    };
+    const QString script = QStringLiteral("sudo docker exec %1 ip -d link show awg0 2>/dev/null")
+                                   .arg(ContainerUtils::containerToString(DockerContainer::Awg2));
+    const ErrorCode errorCode = sshSession.runScript(credentials, script, cbReadStdOut);
+    if (errorCode != ErrorCode::NoError) {
+        return errorCode;
+    }
+    isKernelModuleUsed = stdOut.contains(QLatin1String("amneziawg"));
+    isAwgInstalled = isKernelModuleUsed || stdOut.contains(QLatin1String("tun type tun"));
+    return ErrorCode::NoError;
+}
+
 ErrorCode InstallController::isUserInSudo(const ServerCredentials &credentials, SshSession &sshSession)
 {
     QString stdOut;
@@ -1335,6 +1468,61 @@ ErrorCode InstallController::updateServerPackages(const QString &serverId)
     }
 
     return ErrorCode::NoError;
+}
+
+ErrorCode InstallController::queryAwgKernelModuleUsage(const QString &serverId, bool &isAwgInstalled,
+                                                       bool &isKernelModuleUsed)
+{
+    isAwgInstalled = false;
+    isKernelModuleUsed = false;
+    const auto adminConfig = m_serversRepository->selfHostedAdminConfig(serverId);
+    if (!adminConfig.has_value()) {
+        return ErrorCode::InternalError;
+    }
+    ServerCredentials credentials = adminConfig->credentials();
+    if (!credentials.isValid()) {
+        return ErrorCode::InternalError;
+    }
+    SshSession sshSession;
+    return readAwgKernelModuleUsage(credentials, sshSession, isAwgInstalled, isKernelModuleUsed);
+}
+
+ErrorCode InstallController::installAwgKernelModule(const QString &serverId)
+{
+    const auto adminConfig = m_serversRepository->selfHostedAdminConfig(serverId);
+    if (!adminConfig.has_value()) {
+        return ErrorCode::InternalError;
+    }
+    ServerCredentials credentials = adminConfig->credentials();
+    if (!credentials.isValid()) {
+        return ErrorCode::InternalError;
+    }
+    SshSession sshSession;
+
+    ErrorCode errorCode = isServerDpkgBusy(credentials, sshSession);
+    if (errorCode != ErrorCode::NoError) {
+        return errorCode;
+    }
+
+    installAwgKernelModuleWorker(credentials, sshSession);
+
+    const QString restartScript =
+            QStringLiteral("lsmod | grep -q '^amneziawg ' && sudo docker restart %1 > /dev/null && "
+                           "for i in 1 2 3 4 5 6 7 8 9 10; do "
+                           "sudo docker exec %1 ip link show awg0 > /dev/null 2>&1 && break; sleep 1; done")
+                    .arg(ContainerUtils::containerToString(DockerContainer::Awg2));
+    errorCode = sshSession.runScript(credentials, restartScript);
+    if (errorCode != ErrorCode::NoError) {
+        return errorCode;
+    }
+
+    bool isAwgInstalled = false;
+    bool isKernelModuleUsed = false;
+    errorCode = readAwgKernelModuleUsage(credentials, sshSession, isAwgInstalled, isKernelModuleUsed);
+    if (errorCode != ErrorCode::NoError) {
+        return errorCode;
+    }
+    return isKernelModuleUsed ? ErrorCode::NoError : ErrorCode::AwgKernelModuleInstallFailed;
 }
 
 ErrorCode InstallController::removeAllContainers(const QString &serverId)

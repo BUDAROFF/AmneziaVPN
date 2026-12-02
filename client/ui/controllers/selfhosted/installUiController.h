@@ -73,6 +73,8 @@ public slots:
     void removeServer(const QString &serverId);
     void rebootServer(const QString &serverId);
     void updateServerPackages(const QString &serverId);
+    void refreshAwgKernelModuleUsage(const QString &serverId);
+    void installAwgKernelModule(const QString &serverId);
     void removeAllContainers(const QString &serverId);
     void removeContainer(const QString &serverId, int containerIndex);
     void setContainerEnabled(const QString &serverId, int containerIndex, bool enabled);
@@ -115,6 +117,8 @@ signals:
 
     void rebootServerFinished(const QString &finishedMessage);
     void updateServerPackagesFinished(const QString &finishedMessage);
+    void awgKernelModuleUsageRefreshed(const QString &serverId, bool isAwgInstalled, bool isKernelModuleUsed);
+    void installAwgKernelModuleFinished(const QString &finishedMessage);
     void removeServerFinished(const QString &finishedMessage);
     void removeAllContainersFinished(const QString &finishedMessage);
     void removeContainerFinished(const QString &finishedMessage);

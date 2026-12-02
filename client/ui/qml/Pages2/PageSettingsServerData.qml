@@ -16,6 +16,17 @@ PageType {
     id: root
 
     property bool isServerWithWriteAccess: ServersUiController.isProcessedServerHasWriteAccess()
+    property bool isAwgInstalled: false
+    property bool isAwgKernelModuleUsed: false
+
+    function refreshAwgKernelModuleUsage() {
+        root.isAwgInstalled = false
+        if (root.isServerWithWriteAccess) {
+            InstallController.refreshAwgKernelModuleUsage(ServersUiController.processedServerId)
+        }
+    }
+
+    Component.onCompleted: root.refreshAwgKernelModuleUsage()
 
     function rebootServer() {
         if (ServersUiController.isDefaultServerCurrentlyProcessed() && ConnectionController.isConnected) {
@@ -58,6 +69,20 @@ PageType {
 
             Dialogs.askQuestion(finishedMessage, descriptionText, yesButtonText, noButtonText, root.rebootServer, noButtonFunction)
         }
+
+        function onAwgKernelModuleUsageRefreshed(serverId, isAwgInstalled, isKernelModuleUsed) {
+            if (serverId !== ServersUiController.processedServerId) {
+                return
+            }
+            root.isAwgInstalled = isAwgInstalled
+            root.isAwgKernelModuleUsed = isKernelModuleUsed
+        }
+
+        function onInstallAwgKernelModuleFinished(finishedMessage) {
+            PageController.closePage()
+            PageController.showNotificationMessage(finishedMessage)
+            root.refreshAwgKernelModuleUsage()
+        }
     }
 
     Connections {
@@ -72,6 +97,7 @@ PageType {
 
         function onProcessedServerIdChanged() {
             root.isServerWithWriteAccess = ServersUiController.isProcessedServerHasWriteAccess()
+            root.refreshAwgKernelModuleUsage()
         }
     }
 
@@ -105,6 +131,46 @@ PageType {
                     PageController.showBusyIndicator(true)
                     InstallController.scanServerForInstalledContainers(ServersUiController.processedServerId)
                     PageController.showBusyIndicator(false)
+                }
+            }
+
+            ListItemType {
+                Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+
+                visible: root.isServerWithWriteAccess && root.isAwgInstalled
+                interactive: !root.isAwgKernelModuleUsed
+
+                text: qsTr("AmneziaWG kernel module")
+                subtitle: root.isAwgKernelModuleUsed
+                          ? qsTr("Installed: AmneziaWG runs in the Linux kernel")
+                          : qsTr("Not installed: AmneziaWG runs in userspace and loads the CPU more. Tap to install")
+                subtitleColor: root.isAwgKernelModuleUsed ? AmneziaStyle.color.statusSuccess : AmneziaStyle.color.textTertiary
+                trailingIconSource: root.isAwgKernelModuleUsed ? "qrc:/images/controls/check.svg" : ""
+
+                onClicked: {
+                    if (root.isAwgKernelModuleUsed) {
+                        return
+                    }
+
+                    var headerText = qsTr("Do you want to install the AmneziaWG kernel module?")
+                    var descriptionText = qsTr("Packages will be installed from the Amnezia repository. It may take several minutes. The AmneziaWG service will restart, and connected users will reconnect within seconds.")
+                    var yesButtonText = qsTr("Continue")
+                    var noButtonText = qsTr("Cancel")
+
+                    var yesButtonFunction = function() {
+                        PageController.goToPage(PageEnum.PageDeinstalling, true, {
+                                                    "headerText": qsTr("Installing the kernel module on %1"),
+                                                    "progressText": qsTr("It may take several minutes")
+                                                })
+                        InstallController.installAwgKernelModule(ServersUiController.processedServerId)
+                    }
+                    var noButtonFunction = function() {
+
+                    }
+
+                    Dialogs.askQuestion(headerText, descriptionText, yesButtonText, noButtonText, yesButtonFunction, noButtonFunction)
                 }
             }
 

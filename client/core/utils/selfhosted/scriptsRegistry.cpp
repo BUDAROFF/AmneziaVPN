@@ -53,6 +53,7 @@ QString amnezia::scriptName(SharedScriptType type)
     case SharedScriptType::prepare_host: return QLatin1String("prepare_host.sh");
     case SharedScriptType::install_docker: return QLatin1String("install_docker.sh");
     case SharedScriptType::install_conntrack: return QLatin1String("install_conntrack.sh");
+    case SharedScriptType::install_awg_kernel_module: return QLatin1String("install_awg_kernel_module.sh");
     case SharedScriptType::build_container: return QLatin1String("build_container.sh");
     case SharedScriptType::remove_container: return QLatin1String("remove_container.sh");
     case SharedScriptType::remove_all_containers: return QLatin1String("remove_all_containers.sh");

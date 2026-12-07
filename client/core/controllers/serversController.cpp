@@ -88,6 +88,11 @@ void ServersController::removeServer(const QString &serverId)
     m_serversRepository->removeServer(serverId);
 }
 
+void ServersController::moveServer(int fromIndex, int toIndex)
+{
+    m_serversRepository->moveServer(fromIndex, toIndex);
+}
+
 void ServersController::setDefaultServer(const QString &serverId)
 {
     m_serversRepository->setDefaultServer(serverId);

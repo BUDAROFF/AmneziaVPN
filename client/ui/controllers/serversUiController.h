@@ -50,6 +50,7 @@ public:
 public slots:
     void removeServer(const QString &serverId);
     void removeServerAtIndex(int index);
+    void moveServer(int fromIndex, int toIndex);
 
     void editServerName(const QString &serverId, const QString &name);
 

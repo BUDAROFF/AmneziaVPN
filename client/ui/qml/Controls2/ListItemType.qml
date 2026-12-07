@@ -21,6 +21,7 @@ ItemDelegate {
     property bool dense: false
     property bool trailingContentVisible: trailingSlot.children.length > 0
     property color separatorColor: AmneziaStyle.color.borderSoft
+    property color backgroundColor: "transparent"
     property int leadingSlotWidth: 24
     property bool showIconBadge: false
 
@@ -28,6 +29,7 @@ ItemDelegate {
     readonly property bool rowPressed: root.interactive && root.enabled && root.down
 
     default property alias trailingContent: trailingSlot.data
+    readonly property alias leadingArea: leadingSlot
 
     implicitWidth: Math.max(implicitBackgroundWidth + leftInset + rightInset,
                             implicitContentWidth + leftPadding + rightPadding)
@@ -56,12 +58,15 @@ ItemDelegate {
         control: root.interactive ? root : null
         showSeparator: root.showSeparator
         separatorColor: root.separatorColor
+        fillColor: root.backgroundColor
     }
 
     contentItem: RowLayout {
         spacing: root.spacing
 
         Item {
+            id: leadingSlot
+
             Layout.preferredWidth: root.leadingSlotWidth
             Layout.preferredHeight: 48
 

@@ -29,6 +29,7 @@ public:
     QString addServer(const QString &serverId, const QJsonObject &serverJson, serverConfigUtils::ConfigType kind);
     void editServer(const QString &serverId, const QJsonObject &serverJson, serverConfigUtils::ConfigType kind);
     void removeServer(const QString &serverId);
+    void moveServer(int fromIndex, int toIndex);
     serverConfigUtils::ConfigType serverKind(const QString &serverId) const;
 
     std::optional<QJsonObject> serverJsonById(const QString &serverId) const;
@@ -60,6 +61,7 @@ signals:
     void serverAdded(const QString &serverId);
     void serverEdited(const QString &serverId);
     void serverRemoved(const QString &serverId, int removedIndex);
+    void serversReordered();
     void defaultServerChanged(const QString &defaultServerId);
 
 private:

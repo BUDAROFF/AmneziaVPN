@@ -7302,9 +7302,14 @@ FileZilla или другие SFTP-клиенты, а также смонтир�
     </message>
 </context>
 <context>
-    <name>ServerListItem</name>
+    <name>ServerSwitchListItem</name>
     <message>
-        <location filename="../ui/qml/Components/ServerListItem.qml" line="36"/>
+        <location filename="../ui/qml/Components/ServerSwitchListItem.qml" line="1"/>
+        <source>Drag to reorder</source>
+        <translation>Перетащите, чтобы изменить порядок</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/ServerSwitchListItem.qml" line="1"/>
         <source>Server settings</source>
         <translation>Настройки сервера</translation>
     </message>

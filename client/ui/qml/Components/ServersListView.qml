@@ -9,6 +9,10 @@ import "../Controls2"
 ListViewType {
     id: root
 
+    property int draggedIndex: -1
+    property real dragStartY: 0
+    property real dragOffset: 0
+
     signal serverSettingsOpened()
 
     leftMargin: 16
@@ -16,6 +20,28 @@ ListViewType {
     bottomMargin: 16
 
     model: ServersModel
+
+    function dropIndex() {
+        var point = root.contentItem.mapFromItem(null, 0, root.dragStartY + root.dragOffset)
+        if (point.y < 0) {
+            return 0
+        }
+        if (point.y >= root.contentHeight) {
+            return root.count - 1
+        }
+        var target = root.indexAt(1, point.y)
+        return target < 0 ? root.draggedIndex : target
+    }
+
+    function finishDrag() {
+        var fromIndex = root.draggedIndex
+        var toIndex = root.dropIndex()
+        root.draggedIndex = -1
+        root.dragOffset = 0
+        if (fromIndex >= 0 && toIndex !== fromIndex) {
+            ServersUiController.moveServer(fromIndex, toIndex)
+        }
+    }
 
     function openServerSettings(serverId) {
         ServersUiController.setProcessedServerId(serverId)
@@ -46,6 +72,11 @@ ListViewType {
         readonly property bool isSelected: serverId === ServersUiController.defaultServerId
 
         width: root.width - root.leftMargin - root.rightMargin
+        z: index === root.draggedIndex ? 1 : 0
+        dragging: index === root.draggedIndex
+        transform: Translate { y: index === root.draggedIndex ? root.dragOffset : 0 }
+
+        reorderable: root.count > 1
 
         text: name
         subtitle: {
@@ -68,5 +99,12 @@ ListViewType {
         onActivationRequested: ConnectionController.connectToServer(serverId)
         onDeactivationRequested: ConnectionController.toggleConnection()
         onSettingsRequested: root.openServerSettings(serverId)
+        onDragStarted: function(sceneY) {
+            root.draggedIndex = index
+            root.dragStartY = sceneY
+            root.dragOffset = 0
+        }
+        onDragMoved: function(sceneY) { root.dragOffset = sceneY - root.dragStartY }
+        onDragFinished: root.finishDrag()
     }
 }

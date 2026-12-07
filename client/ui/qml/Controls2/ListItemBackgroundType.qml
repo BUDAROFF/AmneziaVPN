@@ -9,6 +9,7 @@ Item {
     property T.AbstractButton control: null
     property bool showSeparator: true
     property color separatorColor: AmneziaStyle.color.borderSoft
+    property color fillColor: "transparent"
 
     readonly property bool active: root.control !== null && root.control.enabled
 
@@ -23,6 +24,12 @@ Item {
         anchors.fill: parent
         anchors.topMargin: 4
         anchors.bottomMargin: 4
+
+        Rectangle {
+            anchors.fill: parent
+            radius: 16
+            color: root.fillColor
+        }
 
         FocusRingType {
             radius: 16

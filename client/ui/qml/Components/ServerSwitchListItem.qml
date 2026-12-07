@@ -12,12 +12,34 @@ ListItemType {
 
     property bool active: false
     property bool showWarning: false
+    property bool reorderable: false
+    property bool dragging: false
 
     signal activationRequested()
     signal deactivationRequested()
     signal settingsRequested()
+    signal dragStarted(real sceneY)
+    signal dragMoved(real sceneY)
+    signal dragFinished()
 
     interactive: false
+    icon.source: root.reorderable ? "qrc:/images/controls/menu.svg" : ""
+    backgroundColor: root.dragging ? AmneziaStyle.color.bgSurfaceAlt : "transparent"
+
+    MouseArea {
+        parent: root.leadingArea
+        anchors.fill: parent
+
+        enabled: root.reorderable
+        preventStealing: true
+        cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+        Accessible.name: qsTr("Drag to reorder")
+
+        onPressed: function(mouse) { root.dragStarted(mapToItem(null, mouse.x, mouse.y).y) }
+        onPositionChanged: function(mouse) { root.dragMoved(mapToItem(null, mouse.x, mouse.y).y) }
+        onReleased: root.dragFinished()
+        onCanceled: root.dragFinished()
+    }
 
     Item {
         Layout.preferredWidth: 48

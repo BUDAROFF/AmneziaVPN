@@ -327,6 +327,23 @@ void SecureServersRepository::removeServer(const QString &serverId)
     emit serverRemoved(serverId, removedIndex);
 }
 
+void SecureServersRepository::moveServer(int fromIndex, int toIndex)
+{
+    const int count = m_orderedServerIds.size();
+    if (fromIndex == toIndex || fromIndex < 0 || toIndex < 0 || fromIndex >= count || toIndex >= count) {
+        return;
+    }
+
+    const int previousDefaultIndex = defaultServerIndex();
+    m_orderedServerIds.move(fromIndex, toIndex);
+
+    syncToStorage();
+    emit serversReordered();
+    if (defaultServerIndex() != previousDefaultIndex) {
+        emit defaultServerChanged(m_defaultServerId);
+    }
+}
+
 serverConfigUtils::ConfigType SecureServersRepository::serverKind(const QString &serverId) const
 {
     const auto it = m_serverJsonById.constFind(serverId);

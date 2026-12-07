@@ -103,6 +103,11 @@ void ServersUiController::editServerName(const QString &serverId, const QString 
     updateModel();
 }
 
+void ServersUiController::moveServer(int fromIndex, int toIndex)
+{
+    m_serversController->moveServer(fromIndex, toIndex);
+}
+
 void ServersUiController::setDefaultServer(const QString &serverId)
 {
     if (serverId.isEmpty()) {

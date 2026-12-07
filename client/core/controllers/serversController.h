@@ -38,6 +38,7 @@ public:
     // Server management
     bool renameServer(const QString &serverId, const QString &name);
     void removeServer(const QString &serverId);
+    void moveServer(int fromIndex, int toIndex);
     void setDefaultServer(const QString &serverId);
 
     // Container management

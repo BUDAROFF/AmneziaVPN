@@ -199,8 +199,11 @@ ErrorCode SshSession::uploadFileToHost(const ServerCredentials &credentials, con
     }
 
     QTemporaryFile localFile;
-    localFile.open();
-    localFile.write(data);
+    if (!localFile.open() || localFile.write(data) != data.size()) {
+        qCritical() << "SshSession::uploadFileToHost: cannot write temporary file" << localFile.fileName()
+                    << localFile.errorString();
+        return ErrorCode::OpenError;
+    }
     localFile.close();
 
     error = m_sshClient.scpFileCopy(overwriteMode, localFile.fileName(), remotePath, "non_desc");

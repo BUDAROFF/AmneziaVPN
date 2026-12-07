@@ -72,7 +72,11 @@ run_cmd launchctl bootstrap system "$LAUNCH_DAEMONS_PLIST_NAME" || run_cmd launc
 run_cmd launchctl enable "system/$APP_NAME-service" || true
 run_cmd launchctl kickstart -k "system/$APP_NAME-service" || true
 run_cmd launchctl print "system/$APP_NAME-service" || true
-log "Launching ${APP_NAME} application"
-run_cmd open -a "$APP_PATH" || true
+CONSOLE_USER=$(stat -f%Su /dev/console)
+if [ -n "$CONSOLE_USER" ] && [ "$CONSOLE_USER" != "root" ]; then
+  log "Launching ${APP_NAME} application as $CONSOLE_USER"
+  USER_TMPDIR=$(sudo -u "$CONSOLE_USER" getconf DARWIN_USER_TEMP_DIR)
+  run_cmd launchctl asuser "$(id -u "$CONSOLE_USER")" sudo -u "$CONSOLE_USER" env TMPDIR="$USER_TMPDIR" open -a "$APP_PATH" || true
+fi
 
 log "Script finished"

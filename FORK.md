@@ -2,9 +2,9 @@
 
 Клиент AmneziaWG для тех, кто держит **собственные серверы** и работает по протоколу **AmneziaWG 3.1**. Начиналось всё как пара исправлений к официальному клиенту [AmneziaVPN](https://github.com/amnezia-vpn/amnezia-client). Получился, по сути, новый проект: заново сделаны главный экран, логика подключения и переключения серверов, раздельное туннелирование, Kill Switch и установка AmneziaWG на сервер.
 
-Основа — официальный код `dev` на коммите `4f0fa34` (версия 5.1.1.11). Сам протокол AmneziaWG, шифрование и хранение ключей не тронуты, поэтому серверы, установленные официальным клиентом, работают и здесь. Проверено на macOS (Apple Silicon).
+Основа — официальный код `dev` на коммите `4f0fa34` (версия 5.1.1.11). Сам протокол AmneziaWG, шифрование и хранение ключей не тронуты, поэтому серверы, установленные официальным клиентом, работают и здесь. Есть версии для **macOS** (проверено на Apple Silicon) и **Linux** (проверено на Ubuntu 26.04, x86_64).
 
-*English summary: an independent AmneziaWG client for self-hosted servers, based on the official AmneziaVPN code but reworked well beyond a patch set. Split tunneling was rewritten: changes apply to the running tunnel without reconnecting, domains are re-resolved every minute and stale IPs are pruned after 24 hours. Server setup installs the AmneziaWG Linux kernel module instead of the CPU-hungry userspace amneziawg-go, even on servers that cannot reach Launchpad: the app downloads the packages itself and uploads them over SSH. Also: a toggle-per-server home screen, one-click server switching, a real strict kill switch, a fix for pages that only loaded after a refresh, and a status bar with a connection "traffic light" and live speed.*
+*English summary: an independent AmneziaWG client for self-hosted servers, based on the official AmneziaVPN code but reworked well beyond a patch set. Split tunneling was rewritten: changes apply to the running tunnel without reconnecting, domains are re-resolved every minute and stale IPs are pruned after 24 hours. Server setup installs the AmneziaWG Linux kernel module instead of the CPU-hungry userspace amneziawg-go, even on servers that cannot reach Launchpad: the app downloads the packages itself and uploads them over SSH. Also: a toggle-per-server home screen, one-click server switching, a real strict kill switch, a fix for pages that only loaded after a refresh, a status bar with a connection "traffic light" and live speed, and drag-and-drop server ordering. Available for macOS and Linux (x86_64 `.run` installer, tested on Ubuntu 26.04).*
 
 ---
 
@@ -92,6 +92,22 @@
 
 Официальные скрипты рассчитаны на подпись сертификатом разработчика. Без него упаковка падала, а собранное приложение macOS убивала при запуске (`Code Signature Invalid`). Теперь без сертификата всё подписывается локальной подписью (`codesign --sign -`).
 
+### 9. Порядок серверов — перетаскиванием
+
+Слева у каждого сервера появились три полоски. Зажмите их и перетащите сервер выше или ниже, порядок сохранится. Тянуть можно только за полоски, так что случайный щелчок или прокрутка ничего не переставят. Если сервер один, полосок нет.
+
+### 10. Серверы добавляются сразу после установки (ошибка 1200)
+
+В официальном клиенте для macOS установщик сам открывает приложение в конце установки. Открытое так приложение получает временную папку установщика, которую macOS тут же удаляет. В итоге и добавление нового сервера по SSH, и подключение уже настроенного падали с ошибкой 1200, пока приложение не перезапустят вручную. Теперь установщик запускает приложение от имени пользователя с его обычной временной папкой, а если временный файл всё же не создаётся, передача на сервер не начинается вовсе (раньше на сервере оставался пустой файл).
+
+### 11. Версия для Linux
+
+Появился установщик для Linux (`.run`, x86_64). В нём всё то же, что в версии для macOS, а Kill Switch доведён до того же поведения:
+
+- **IPv6 через туннель больше не отклоняется.** В Linux-файрволе правило «блокировать весь IPv6» стояло раньше разрешения туннеля, и IPv6 внутри VPN отбрасывался мгновенно — это тот же механизм, что давал «страницы со второго раза» на Mac. Теперь трафик в туннель проходит, а мимо VPN по-прежнему блокируется.
+- **Строгий режим включается при подключении**, ручное отключение VPN блокировку не снимает.
+- **Правила обновляются на лету**, когда раздельное туннелирование меняет маршруты без переподключения.
+
 ---
 
 ## Сборка на macOS
@@ -140,9 +156,31 @@ open deploy/build/AmneziaVPN_*.pkg
 
 **После установки** один раз выключите и включите Kill Switch при отключённом VPN.
 
+## Сборка на Linux
+
+Собирайте на **Ubuntu 22.04 x86_64**: такая сборка запускается и на более новых системах (проверено на Ubuntu 26.04), а наоборот — нет. Подойдёт и контейнер Docker `ubuntu:22.04` (на Mac с Apple Silicon — с `--platform linux/amd64`). Версии те же, что в официальном CI.
+
+```bash
+sudo apt-get install -y build-essential ninja-build git python3-pip pkg-config \
+    libgl1-mesa-dev libxkbcommon-dev libxkbcommon-x11-0 libsecret-1-dev libdbus-1-dev
+pip install "aqtinstall==3.3.0" "conan==2.28.0" cmake
+
+aqt install-qt linux desktop 6.10.1 linux_gcc_64 \
+    -m qtremoteobjects qt5compat qtshadertools qthttpserver qtwebsockets -O ~/Qt
+aqt install-tool linux desktop tools_ifw -O ~/Qt
+
+git clone --recurse-submodules -b awg-macos https://github.com/BUDAROFF/AmneziaVPN.git
+cd AmneziaVPN
+deploy/build.sh --generator Ninja --installer all
+```
+
+Установщик появится в `deploy/build/AmneziaVPN_*_linux_x64.run`. Первая сборка долгая: Conan собирает все зависимости с нуля.
+
 ## Важно
 
 - Приложение ставится **поверх официальной Amnezia** (то же имя и идентификатор), ваши серверы и ключи сохраняются. Установка официальной версии, наоборот, заменит эту.
+- На Linux приложение ставится в `/opt/AmneziaVPN`, туда же, куда официальное, поэтому одна версия заменяет другую.
+- Если на Linux окно не открывается с ошибкой `symbol lookup error … QtPrivate_6_10_1`, проверьте переменную `LD_LIBRARY_PATH`: строка вида `LD_LIBRARY_PATH=/usr/lib/x86_64-linux-gnu:…` (её часто оставляет установка CUDA) подменяет встроенную Qt системной. Эту папку Linux и так просматривает, так что её можно убрать из `/etc/environment` и `~/.bashrc`. Официальная версия 5.1 падает от того же.
 - Пока Kill Switch включён, а VPN выключен, ваши серверы недоступны и по SSH. Управляйте ими при включённом VPN или с выключенным Kill Switch.
 - Устанавливать модуль ядра на сервер, до которого не доходит Launchpad, нужно, подключившись к VPN через **другой** сервер: клиенту самому нужен доступ к Launchpad.
 - Если сервер добавлен по доменному имени, при включённой блокировке его адрес может не определиться — добавьте свой DNS в «Исключения для DNS» или укажите сервер по IP.

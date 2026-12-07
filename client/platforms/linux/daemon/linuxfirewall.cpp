@@ -241,6 +241,9 @@ void LinuxFirewall::install()
                                                              QStringLiteral("-p udp -d ff00::/8 --sport 546 --dport 547 -j ACCEPT"),
                                                          });
     installAnchor(IPv6, QStringLiteral("250.blockIPv6"), {
+                                                             QStringLiteral("-o amn0+ -j ACCEPT"),
+                                                             QStringLiteral("-o tun0+ -j ACCEPT"),
+                                                             QStringLiteral("-o tun2+ -j ACCEPT"),
                                                              QStringLiteral("! -o lo+ -j REJECT"),
                                                          });
 

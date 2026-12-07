@@ -50,6 +50,7 @@ private slots:
 
 private:
     QString uapiCommand(const QString& command);
+    void applyKillSwitchRules(const InterfaceConfig &config);
     static int uapiErrno(const QString& command);
     QString waitForTunnelName(const QString& filename);
 
